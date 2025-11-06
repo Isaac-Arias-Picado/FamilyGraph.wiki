@@ -1,5 +1,9 @@
 ### Diagrama de Clases
 
+Volver a Diagramas: [[Diagramas]] 
+
+## Estructura de Clases
+
 ```mermaid
 classDiagram
     class Graph {
