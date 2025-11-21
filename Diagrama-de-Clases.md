@@ -6,7 +6,8 @@ Volver a Diagramas: [[Diagramas]]
 
 ```mermaid
 classDiagram
-    %% ============ MODELOS DE DOMINIO ============
+    direction TB
+
     class FamilyGraph {
         +Dictionary~string, Person~ people
         +Dictionary~string, LinkedList~string~~ children
@@ -14,7 +15,6 @@ classDiagram
         +Dictionary~string, LinkedList~string~~ relationships
         +int totalPeople
         +int totalRelationships
-        
         +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath)
         +AddRelationship(parent, child, setRelationships)
         +GetPerson(name) Person
@@ -52,7 +52,6 @@ classDiagram
         +string Notas
         +DateTime FechaCreacion
         +DateTime FechaActualizacion
-        
         +CalcularEdad() int
         +EstaVivoActualmente() bool
         +ValidarCedula() bool
@@ -65,13 +64,11 @@ classDiagram
         +ObtenerCoordenadas() (double, double)
     }
 
-    %% ============ ESTRUCTURAS DE DATOS ============
     class Dictionary~K,V~ {
         +int Count
         +int Capacity
         +LinkedList~Dictionary_KeyValuePair~ buckets
         +double LoadFactor
-        
         +Add(key, value)
         +Get(key) V
         +ContainsKey(key) bool
@@ -89,7 +86,6 @@ classDiagram
         +int Count
         +Node~T~ Head
         +Node~T~ Tail
-        
         +Add(data)
         +Get(index) T
         +RemoveAt(index)
@@ -106,266 +102,6 @@ classDiagram
         +ForEach(action)
     }
 
-    %% ============ SERVICIOS DE VISUALIZACIÓN ============
-    class DrawingService {
-        +Dictionary~string, Image~ imageCache
-        +Dictionary~string, Size~ imageSizes
-        +Dictionary~string, Color~ familyColors
-        +int maxImageSize
-        +Font nameFont
-        +Font infoFont
-        +Brush textBrush
-        +Pen connectionPen
-        +Pen highlightPen
-        
-        +DrawTree(g, nodes, graphService)
-        +CalculateLayout(people, graphService) List~VisualNode~
-        +ClearImageCache()
-        +GetNodeAtPosition(nodes, point) VisualNode
-        +DetectFamilySides(nodes, graphService)
-        +DrawConnections(g, nodes, graphService)
-        +DrawNodes(g, nodes, graphService)
-        +DrawNode(g, node, person)
-        +DrawCircularImage(g, node, person)
-        +CalculateLevels(nodes, graphService) Dictionary~int, List~VisualNode~~
-        +AssignLevelsRecursively(node, nodes, graphService, depth, processed, currentLevel)
-        +CalculateFinalPositions(nodes, levels, startX, startY, spacing, graphService)
-        +OrganizeLevelPositions(levelNodes, startX, y, spacing, level)
-        +CalculateDynamicSpacing(treeDepth) int
-        +DrawCoupleConnections(g, pen, nodes)
-        +DrawParentChildConnections(g, pen, nodes, graphService)
-        +DrawCircularPlaceholder(g, node)
-        +CalculateImageSize(originalSize, maxSize) Size
-        +DrawNameBelowNode(g, node, name)
-        +LoadAndCacheImage(path) Image
-        +GetFamilyColor(familySide) Color
-        +MeasureText(text, font) Size
-        +DrawRoundedRectangle(g, bounds, radius) 
-        +DisposeResources()
-    }
-
-    class LayoutService {
-        +int HorizontalSpacing
-        +int VerticalSpacing
-        +int NodeWidth
-        +int NodeHeight
-        +int Margin
-        +float DampingFactor
-        +int MaxIterations
-        
-        +CalculateLayout(people, graphService) List~VisualNode~
-        +CalculateTreeLevels(graphService, root) Dictionary~int, List~string~~
-        +OptimizeLayout(nodes, graphService) List~VisualNode~
-        +GetSubtreeWidth(graphService, person) float
-        +LayoutSubtree(graphService, person, x, y, visualNodes) float
-        +CalculateNodeDepths(graphService, person, depths, currentDepth)
-        +BalanceTreeLayout(nodes, levels)
-        +HandleMultipleParentsLayout(nodes, graphService)
-        +CalculateInitialPositions(nodes, graphService)
-        +ApplyForceDirectedLayout(nodes, graphService)
-        +CalculateRepulsionForce(node1, node2) (double, double)
-        +CalculateAttractionForce(node1, node2) (double, double)
-        +ApplyConstraints(nodes)
-        +UpdateNodePositions(nodes, forces)
-        +CalculateTotalEnergy(nodes) double
-        +FindRootPerson(graphService) string
-        +GetTreeDepth(graphService, person) int
-        +CountDescendants(graphService, person) int
-    }
-
-    class VisualNode {
-        +string Name
-        +int X
-        +int Y
-        +int Width
-        +int Height
-        +Color Color
-        +Size Size
-        +Image CachedImage
-        +int Level
-        +string Side
-        +bool IsSelected
-        +bool IsHighlighted
-        +float ForceX
-        +float ForceY
-        +float VelocityX
-        +float VelocityY
-        +Rectangle Bounds
-        +Point Center
-        
-        +GetBounds() Rectangle
-        +GetCenter() Point
-        +Contains(point) bool
-        +DisposeImage()
-        +UpdatePosition(newX, newY)
-        +ApplyForce(fx, fy)
-        +UpdateVelocity()
-        +ResetForces()
-        +IntersectsWith(other) bool
-        +CalculateDistanceTo(other) double
-        +MoveTo(x, y)
-        +Resize(width, height)
-        +SetSelected(selected)
-        +SetHighlighted(highlighted)
-        +Clone() VisualNode
-    }
-
-    %% ============ SERVICIO PRINCIPAL ============
-    class GraphService {
-        +IFamilyGraph familyGraph
-        +IValidationService validator
-        +Dictionary~string, DateTime~ lastUpdates
-        +LinkedList~string~ updateHistory
-        +int maxHistorySize
-        
-        +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath) bool
-        +AddRelationship(parent, child) bool
-        +AddSibling(existingSibling, newSibling) bool
-        +GetChildren(personName) LinkedList~string~
-        +GetParents(personName) LinkedList~string~
-        +GetSiblings(personName) LinkedList~string~
-        +GetPersonData(name) Person
-        +GetAllPeople() LinkedList~string~
-        +GetParent(personName) string
-        +UpdatePersonName(oldName, newName) bool
-        +ValidateAddRoot(personName) ValidationResult
-        +ValidateAddSuccessor(parentName, successorName) ValidationResult
-        +ValidateAddSibling(siblingName, newSiblingName) ValidationResult
-        +ValidateAddPredecessor(childName, predecessorName) ValidationResult
-        +RemovePerson(name) bool
-        +RemoveRelationship(parent, child) bool
-        +FindPeopleByName(pattern) LinkedList~string~
-        +GetFamilyMembers(personName) LinkedList~string~
-        +GetAncestors(personName) LinkedList~string~
-        +GetDescendants(personName) LinkedList~string~
-        +GetCousins(personName) LinkedList~string~
-        +CalculateFamilyStatistics() Dictionary~string, int~
-        +ExportToJson() string
-        +ImportFromJson(jsonData) bool
-        +GetUpdateHistory() LinkedList~string~
-        +ClearHistory()
-        +BackupData() bool
-        +RestoreData() bool
-    }
-
-    %% ============ SERVICIOS ADICIONALES ============
-    class GraphValidator {
-        +IFamilyGraph familyGraph
-        +Dictionary~string, string~ errorMessages
-        +List~string~ validationRules
-        
-        +CanAddRoot(personName) ValidationResult
-        +CanAddSuccessor(parentName, successorName) ValidationResult
-        +CanAddSibling(siblingName, newSiblingName) ValidationResult
-        +CanAddPredecessor(childName, predecessorName) ValidationResult
-        +ValidatePersonName(name) ValidationResult
-        +CanAddRelationship(parentName, childName) ValidationResult
-        +ValidatePersonData(cedula, fechaNacimiento, estaVivo, fechaFallecimiento) ValidationResult
-        +ValidateGeographicData(latitude, longitude) ValidationResult
-        +ValidatePhotoPath(path) ValidationResult
-        +ValidateAge(fechaNacimiento, fechaFallecimiento) ValidationResult
-        +CheckForCircularRelationship(parent, child) ValidationResult
-        +ValidateFamilyStructure() ValidationResult
-        +GetValidationRules() List~string~
-        +AddCustomRule(rule)
-        +ClearCustomRules()
-        +SetErrorMessages(messages)
-        +GetErrorMessages() Dictionary~string, string~
-    }
-
-    class ValidationResult {
-        +bool IsValid
-        +string Message
-        +string ErrorCode
-        +List~string~ Errors
-        +Dictionary~string, object~ AdditionalData
-        +DateTime Timestamp
-        
-        +Valid() ValidationResult
-        +Invalid(message) ValidationResult
-        +InvalidWithCode(message, errorCode) ValidationResult
-        +AddError(error) void
-        +AddErrors(errors) void
-        +HasErrors() bool
-        +GetErrorCount() int
-        +ClearErrors()
-        +MergeWith(other) ValidationResult
-        +ToDictionary() Dictionary~string, object~
-        +FromDictionary(data) ValidationResult
-        +ToString() string
-    }
-
-    class DistanceCalculation {
-        +double EarthRadiusKm
-        +double EarthRadiusMiles
-        +Dictionary~string, double~ unitConversions
-        
-        +CalculateDistance(point1, point2) double
-        +CalculateDistance(lat1, lng1, lat2, lng2) double
-        +CalculateTotalRouteDistance(route) double
-        +ConvertToKilometers(miles) double
-        +ConvertToMiles(kilometers) double
-        +IsWithinRadius(point1, point2, radius) bool
-        +CalculateBoundingBox(center, radius) (PointLatLng, PointLatLng)
-        +CalculateMidpoint(point1, point2) PointLatLng
-        +CalculateBearing(point1, point2) double
-        +CalculateDestinationPoint(start, bearing, distance) PointLatLng
-        +CalculateArea(points) double
-        +ConvertToMeters(kilometers) double
-        +ConvertToFeet(meters) double
-    }
-
-    class CalculateStatistics {
-        +Dictionary~string, int~ distanceCategories
-        +int sampleSize
-        +double confidenceLevel
-        
-        +FindFurthestPair(members) (string, string, double)
-        +FindClosestPair(members) (string, string, double)
-        +CalculateAverageDistance(members) double
-        +CalculateTotalDistance(members) double
-        +GetDistanceDistribution(members) Dictionary~double, int~
-        +CalculateMedianDistance(members) double
-        +CalculateStandardDeviation(members) double
-        +CalculateVariance(members) double
-        +FindGeographicCenter(members) (double, double)
-        +CalculateDensity(members, area) double
-        +GetDistancePercentiles(members) Dictionary~string, double~
-        +CalculateCorrelation(members1, members2) double
-        +PerformHypothesisTest(members1, members2) bool
-        +CalculateConfidenceInterval(members) (double, double)
-        +GenerateStatisticsReport(members) string
-    }
-
-    class InteractionService {
-        +NodeAction CurrentAction
-        +string SelectedNode
-        +Dictionary~string, object~ contextData
-        +Stack~NodeAction~ actionHistory
-        +int maxHistorySize
-        
-        +ResetAction()
-        +SetCurrentAction(action)
-        +GetSelectedNode() string
-        +SetSelectedNode(nodeName)
-        +IsActionPending() bool
-        +ClearSelection()
-        +GetCurrentAction() NodeAction
-        +PushAction(action)
-        +PopAction() NodeAction
-        +GetActionHistory() Stack~NodeAction~
-        +ClearHistory()
-        +CanUndo() bool
-        +CanRedo() bool
-        +Undo() NodeAction
-        +Redo() NodeAction
-        +SetContextData(key, value)
-        +GetContextData(key) object
-        +ClearContextData()
-        +HasContextData(key) bool
-    }
-
-    %% ============ INTERFACES ============
     class IFamilyGraph {
         <<interface>>
         +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath)
@@ -392,7 +128,6 @@ classDiagram
         +double Longitude
         +double SelectedLatitude
         +double SelectedLongitude
-        
         +AddMarker(name, lat, lng)
         +RemoveMarker(name)
         +DrawRoutes(routes)
@@ -427,7 +162,226 @@ classDiagram
         +CheckForCircularRelationship(parent, child) ValidationResult
     }
 
-    %% ============ MVP MAPAS ============
+    class GraphService {
+        +IFamilyGraph familyGraph
+        +IValidationService validator
+        +Dictionary~string, DateTime~ lastUpdates
+        +LinkedList~string~ updateHistory
+        +int maxHistorySize
+        +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath) bool
+        +AddRelationship(parent, child) bool
+        +AddSibling(existingSibling, newSibling) bool
+        +GetChildren(personName) LinkedList~string~
+        +GetParents(personName) LinkedList~string~
+        +GetSiblings(personName) LinkedList~string~
+        +GetPersonData(name) Person
+        +GetAllPeople() LinkedList~string~
+        +GetParent(personName) string
+        +UpdatePersonName(oldName, newName) bool
+        +ValidateAddRoot(personName) ValidationResult
+        +ValidateAddSuccessor(parentName, successorName) ValidationResult
+        +ValidateAddSibling(siblingName, newSiblingName) ValidationResult
+        +ValidateAddPredecessor(childName, predecessorName) ValidationResult
+        +RemovePerson(name) bool
+        +RemoveRelationship(parent, child) bool
+        +FindPeopleByName(pattern) LinkedList~string~
+        +GetFamilyMembers(personName) LinkedList~string~
+        +GetAncestors(personName) LinkedList~string~
+        +GetDescendants(personName) LinkedList~string~
+        +GetCousins(personName) LinkedList~string~
+        +CalculateFamilyStatistics() Dictionary~string, int~
+        +ExportToJson() string
+        +ImportFromJson(jsonData) bool
+        +GetUpdateHistory() LinkedList~string~
+        +ClearHistory()
+        +BackupData() bool
+        +RestoreData() bool
+    }
+
+    class GraphValidator {
+        +IFamilyGraph familyGraph
+        +Dictionary~string, string~ errorMessages
+        +List~string~ validationRules
+        +CanAddRoot(personName) ValidationResult
+        +CanAddSuccessor(parentName, successorName) ValidationResult
+        +CanAddSibling(siblingName, newSiblingName) ValidationResult
+        +CanAddPredecessor(childName, predecessorName) ValidationResult
+        +ValidatePersonName(name) ValidationResult
+        +CanAddRelationship(parentName, childName) ValidationResult
+        +ValidatePersonData(cedula, fechaNacimiento, estaVivo, fechaFallecimiento) ValidationResult
+        +ValidateGeographicData(latitude, longitude) ValidationResult
+        +ValidatePhotoPath(path) ValidationResult
+        +ValidateAge(fechaNacimiento, fechaFallecimiento) ValidationResult
+        +CheckForCircularRelationship(parent, child) ValidationResult
+        +ValidateFamilyStructure() ValidationResult
+        +GetValidationRules() List~string~
+        +AddCustomRule(rule)
+        +ClearCustomRules()
+        +SetErrorMessages(messages)
+        +GetErrorMessages() Dictionary~string, string~
+    }
+
+    class ValidationResult {
+        +bool IsValid
+        +string Message
+        +string ErrorCode
+        +List~string~ Errors
+        +Dictionary~string, object~ AdditionalData
+        +DateTime Timestamp
+        +Valid() ValidationResult
+        +Invalid(message) ValidationResult
+        +InvalidWithCode(message, errorCode) ValidationResult
+        +AddError(error) void
+        +AddErrors(errors) void
+        +HasErrors() bool
+        +GetErrorCount() int
+        +ClearErrors()
+        +MergeWith(other) ValidationResult
+        +ToDictionary() Dictionary~string, object~
+        +FromDictionary(data) ValidationResult
+        +ToString() string
+    }
+
+    class DistanceCalculation {
+        +double EarthRadiusKm
+        +double EarthRadiusMiles
+        +Dictionary~string, double~ unitConversions
+        +CalculateDistance(point1, point2) double
+        +CalculateDistance(lat1, lng1, lat2, lng2) double
+        +CalculateTotalRouteDistance(route) double
+        +ConvertToKilometers(miles) double
+        +ConvertToMiles(kilometers) double
+        +IsWithinRadius(point1, point2, radius) bool
+        +CalculateBoundingBox(center, radius) (PointLatLng, PointLatLng)
+        +CalculateMidpoint(point1, point2) PointLatLng
+        +CalculateBearing(point1, point2) double
+        +CalculateDestinationPoint(start, bearing, distance) PointLatLng
+        +CalculateArea(points) double
+        +ConvertToMeters(kilometers) double
+        +ConvertToFeet(meters) double
+    }
+
+    class CalculateStatistics {
+        +Dictionary~string, int~ distanceCategories
+        +int sampleSize
+        +double confidenceLevel
+        +FindFurthestPair(members) (string, string, double)
+        +FindClosestPair(members) (string, string, double)
+        +CalculateAverageDistance(members) double
+        +CalculateTotalDistance(members) double
+        +GetDistanceDistribution(members) Dictionary~double, int~
+        +CalculateMedianDistance(members) double
+        +CalculateStandardDeviation(members) double
+        +CalculateVariance(members) double
+        +FindGeographicCenter(members) (double, double)
+        +CalculateDensity(members, area) double
+        +GetDistancePercentiles(members) Dictionary~string, double~
+        +CalculateCorrelation(members1, members2) double
+        +PerformHypothesisTest(members1, members2) bool
+        +CalculateConfidenceInterval(members) (double, double)
+        +GenerateStatisticsReport(members) string
+    }
+
+    class VisualNode {
+        +string Name
+        +int X
+        +int Y
+        +int Width
+        +int Height
+        +Color Color
+        +Size Size
+        +Image CachedImage
+        +int Level
+        +string Side
+        +bool IsSelected
+        +bool IsHighlighted
+        +float ForceX
+        +float ForceY
+        +float VelocityX
+        +float VelocityY
+        +Rectangle Bounds
+        +Point Center
+        +GetBounds() Rectangle
+        +GetCenter() Point
+        +Contains(point) bool
+        +DisposeImage()
+        +UpdatePosition(newX, newY)
+        +ApplyForce(fx, fy)
+        +UpdateVelocity()
+        +ResetForces()
+        +IntersectsWith(other) bool
+        +CalculateDistanceTo(other) double
+        +MoveTo(x, y)
+        +Resize(width, height)
+        +SetSelected(selected)
+        +SetHighlighted(highlighted)
+        +Clone() VisualNode
+    }
+
+    class DrawingService {
+        +Dictionary~string, Image~ imageCache
+        +Dictionary~string, Size~ imageSizes
+        +Dictionary~string, Color~ familyColors
+        +int maxImageSize
+        +Font nameFont
+        +Font infoFont
+        +Brush textBrush
+        +Pen connectionPen
+        +Pen highlightPen
+        +DrawTree(g, nodes, graphService)
+        +CalculateLayout(people, graphService) List~VisualNode~
+        +ClearImageCache()
+        +GetNodeAtPosition(nodes, point) VisualNode
+        +DetectFamilySides(nodes, graphService)
+        +DrawConnections(g, nodes, graphService)
+        +DrawNodes(g, nodes, graphService)
+        +DrawNode(g, node, person)
+        +DrawCircularImage(g, node, person)
+        +CalculateLevels(nodes, graphService) Dictionary~int, List~VisualNode~~
+        +AssignLevelsRecursively(node, nodes, graphService, depth, processed, currentLevel)
+        +CalculateFinalPositions(nodes, levels, startX, startY, spacing, graphService)
+        +OrganizeLevelPositions(levelNodes, startX, y, spacing, level)
+        +CalculateDynamicSpacing(treeDepth) int
+        +DrawCoupleConnections(g, pen, nodes)
+        +DrawParentChildConnections(g, pen, nodes, graphService)
+        +DrawCircularPlaceholder(g, node)
+        +CalculateImageSize(originalSize, maxSize) Size
+        +DrawNameBelowNode(g, node, name)
+        +LoadAndCacheImage(path) Image
+        +GetFamilyColor(familySide) Color
+        +MeasureText(text, font) Size
+        +DrawRoundedRectangle(g, bounds, radius) 
+        +DisposeResources()
+    }
+
+    class LayoutService {
+        +int HorizontalSpacing
+        +int VerticalSpacing
+        +int NodeWidth
+        +int NodeHeight
+        +int Margin
+        +float DampingFactor
+        +int MaxIterations
+        +CalculateLayout(people, graphService) List~VisualNode~
+        +CalculateTreeLevels(graphService, root) Dictionary~int, List~string~~
+        +OptimizeLayout(nodes, graphService) List~VisualNode~
+        +GetSubtreeWidth(graphService, person) float
+        +LayoutSubtree(graphService, person, x, y, visualNodes) float
+        +CalculateNodeDepths(graphService, person, depths, currentDepth)
+        +BalanceTreeLayout(nodes, levels)
+        +HandleMultipleParentsLayout(nodes, graphService)
+        +CalculateInitialPositions(nodes, graphService)
+        +ApplyForceDirectedLayout(nodes, graphService)
+        +CalculateRepulsionForce(node1, node2) (double, double)
+        +CalculateAttractionForce(node1, node2) (double, double)
+        +ApplyConstraints(nodes)
+        +UpdateNodePositions(nodes, forces)
+        +CalculateTotalEnergy(nodes) double
+        +FindRootPerson(graphService) string
+        +GetTreeDepth(graphService, person) int
+        +CountDescendants(graphService, person) int
+    }
+
     class MapPresenter {
         +IMapView view
         +GraphService graphService
@@ -435,7 +389,6 @@ classDiagram
         +CalculateStatistics statisticsCalculator
         +List~string~ selectedMembers
         +Dictionary~string, object~ presentationState
-        
         +AddMember()
         +DeleteMember(name)
         +SelectMemberByName(name, centerMap)
@@ -476,7 +429,6 @@ classDiagram
         +Dictionary~string, GMapMarker~ markerDictionary
         +List~List~PointLatLng~~ currentRoutes
         +string currentStatistics
-        
         +AddMarker(name, lat, lng)
         +RemoveMarker(name)
         +DrawRoutes(routes)
@@ -515,7 +467,6 @@ classDiagram
         +PrintMap()
     }
 
-    %% ============ FORMULARIOS ============
     class MainForm {
         +GraphService graphService
         +DrawingService drawingService
@@ -533,7 +484,6 @@ classDiagram
         +Size formSize
         +Color backgroundColor
         +Font defaultFont
-        
         +InitializeServices()
         +UpdateVisualTree()
         +OpenMapVisualization()
@@ -595,7 +545,6 @@ classDiagram
         +bool isEditMode
         +Image currentPhoto
         +bool locationSelected
-        
         +SetExistingData(person)
         +SetLocation(lat, lng)
         +CalcularEdad() int
@@ -626,36 +575,54 @@ classDiagram
         +SetFormData(data) bool
     }
 
-    %% ============ RELACIONES ARQUITECTÓNICAS ============
-    IFamilyGraph <|.. FamilyGraph
-    IMapView <|.. MapForm
-    IValidationService <|.. GraphValidator
+    class InteractionService {
+        +NodeAction CurrentAction
+        +string SelectedNode
+        +Dictionary~string, object~ contextData
+        +Stack~NodeAction~ actionHistory
+        +int maxHistorySize
+        +ResetAction()
+        +SetCurrentAction(action)
+        +GetSelectedNode() string
+        +SetSelectedNode(nodeName)
+        +IsActionPending() bool
+        +ClearSelection()
+        +GetCurrentAction() NodeAction
+        +PushAction(action)
+        +PopAction() NodeAction
+        +GetActionHistory() Stack~NodeAction~
+        +ClearHistory()
+        +CanUndo() bool
+        +CanRedo() bool
+        +Undo() NodeAction
+        +Redo() NodeAction
+        +SetContextData(key, value)
+        +GetContextData(key) object
+        +ClearContextData()
+        +HasContextData(key) bool
+    }
 
-    MainForm --> GraphService
+    FamilyGraph --> Person
+    FamilyGraph --> Dictionary~string,Person~
+    FamilyGraph --> LinkedList~string~
+    IFamilyGraph <|.. FamilyGraph
+    IValidationService <|.. GraphValidator
+    GraphService --> IFamilyGraph
+    GraphService --> IValidationService
+    GraphValidator --> ValidationResult
+    DrawingService --> GraphService
+    LayoutService --> GraphService
+    MapPresenter --> DistanceCalculation
+    MapPresenter --> CalculateStatistics
+    MapPresenter --> GraphService
+    DrawingService --> VisualNode
+    LayoutService --> VisualNode
     MainForm --> DrawingService
     MainForm --> LayoutService
+    IMapView <|.. MapForm
+    MapPresenter --> IMapView
+    MainForm --> GraphService
     MainForm --> InteractionService
     MainForm --> MapForm
     MainForm --> PersonDetailForm
-    
-    GraphService --> IFamilyGraph
-    GraphService --> IValidationService
-    
-    FamilyGraph --> Dictionary~string,Person~
-    FamilyGraph --> LinkedList~string~
-    FamilyGraph --> Person
-    
-    DrawingService --> GraphService
-    DrawingService --> VisualNode
-    
-    LayoutService --> GraphService
-    LayoutService --> VisualNode
-    
-    MapPresenter --> IMapView
-    MapPresenter --> GraphService
-    MapPresenter --> DistanceCalculation
-    MapPresenter --> CalculateStatistics
-    
-    GraphValidator --> ValidationResult
-    
     PersonDetailForm --> Person
