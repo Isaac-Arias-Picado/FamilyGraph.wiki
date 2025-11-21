@@ -6,23 +6,37 @@ Volver a Diagramas: [[Diagramas]]
 
 ```mermaid
 graph TD
-    subgraph Interfaz["Interfaz de Usuario"]
-        Gestion[WinForms Gestión<br/>Agregar/Editar Miembros]
-        Mapa[Mapa Interactivo<br/>Visualización GMap.NET]
-        Stats[Panel de Estadísticas<br/>Distancia promedio y Relaciones]
+    subgraph UI["Interfaz de Usuario"]
+        A[Gestión de Miembros<br/>Agregar/Editar]
+        B[Visualización de Mapa<br/>Geolocalización y Rutas]
+        C[Árbol Genealógico<br/>Representación Gráfica]
     end
 
-    subgraph Nucleo["Grafo Árbol Genealógico"]
-        Calculador[Lógica de Cálculo<br/>Distancia entre nodos]
-        Validacion[Validación<br/>Árbol familiar válido]
-        Procesador[Construcción Grafo<br/>Conexiones entre nodos]
+    subgraph App["Lógica de Aplicación"]
+        D[Coordinador de Operaciones<br/>Ejecuta Comandos y Orquesta Procesos]
+        E[Presentación de Datos<br/>y Visualizaciones]
     end
 
-    subgraph Datos["Datos en Memoria"]
-        Familia[Árbol Familiar<br/>Relaciones Parentales]
-        Geo[Grafo Geográfico<br/>Coordenadas y Conexiones]
+    subgraph Domain["Lógica de Negocio"]
+        F[Gestión del Árbol Familiar<br/>y Relaciones]
+        G[Validaciones y Reglas<br/>de Parentesco]
     end
 
-    Interfaz --> Nucleo
-    Nucleo --> Datos
-    Mapa -.-> Calculador
+    subgraph Infra["Infraestructura"]
+        H[Almacenamiento en Memoria<br/>Grafos y Datos]
+        I[Servicios de Mapas<br/>y Geocodificación]
+    end
+
+    %% Relaciones simplificadas
+    A --> D
+    B --> E
+    C --> E
+    
+    D --> F
+    E --> F
+    
+    F --> G
+    F --> H
+    
+    E --> I
+    B --> I
