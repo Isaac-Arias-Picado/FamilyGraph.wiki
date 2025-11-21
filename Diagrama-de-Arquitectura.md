@@ -26,8 +26,6 @@ graph TD
         H[Almacenamiento en Memoria<br/>Grafos y Datos]
         I[Servicios de Mapas<br/>y Geocodificación]
     end
-
-    %% Relaciones simplificadas
     A --> D
     B --> E
     C --> E
