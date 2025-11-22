@@ -4,3 +4,4 @@
   - [Arquitectura](Diagrama-de-Arquitectura)
   - [Clases](Diagrama-de-Clases)
 - [Manual de Usuario](Manual-de-Usuario)
+- [Aprendizajes del Proyecto](Aprendizajes-del-Proyecto)
