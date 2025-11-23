@@ -50,6 +50,13 @@ classDiagram
         +GetEnumerator() IEnumerator~T~
     }
 
+    class GraphPathFinder {
+        +Dijkstra(graphService, source, treatAsUndirected, useCompleteGraph) (Dictionary~string, double~, Dictionary~string, string~)
+        -Enqueue(pq, key, node)
+        -TryDequeueMin(pq, minKey, node) bool
+        -ContainsIgnoreCase(list, value) bool
+    }
+
     class IFamilyGraph {
         <<interface>>
         +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath)
@@ -209,6 +216,7 @@ classDiagram
         +GraphService graphService
         +DistanceCalculation distanceCalculator
         +CalculateStatistics statisticsCalculator
+        +GraphPathFinder graphPathFinder
         +SetMode(isSelectionMode)
         +OnMapRightClicked(sender, e)
         +OnViewLoaded(sender, e)
@@ -219,7 +227,6 @@ classDiagram
         +OnGridCellClicked(sender, personName)
         +OnEscapeKeyPressed(sender, e)
         +UpdateSelectionDetails(person)
-        +ShowRoutesFor(origin)
         +LoadDataAndRefreshView()
         +GetCircularPhoto(path) Bitmap
         +UpdateStatistics()
@@ -304,7 +311,7 @@ classDiagram
         +string OriginalName
         +InitializeComponent()
         +UpdateEdadActual()
-        +CalcularEdadInterno(nacimiento, fallecimiento, vivo) int
+        +CalcularEdacInterno(nacimiento, fallecimiento, vivo) int
         +ToggleFallecimientoControls(enabled)
         +BtnSelectPhoto_Click(sender, e)
         +SetExistingData(person)
@@ -341,6 +348,8 @@ classDiagram
     MapPresenter --> GraphService
     MapPresenter --> DistanceCalculation
     MapPresenter --> CalculateStatistics
+    MapPresenter --> GraphPathFinder
+    GraphPathFinder --> GraphService
     DrawingService --> VisualNode
     LayoutService --> VisualNode
     MainForm --> DrawingService
