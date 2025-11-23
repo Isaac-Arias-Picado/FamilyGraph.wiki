@@ -2,7 +2,6 @@
 Este manual tiene como objetivo guiar al usuario en el uso de la aplicación de gestión de familiares. Se describen las funciones principales, los controles generales y los procedimientos necesarios para agregar, visualizar y relacionar familiares dentro del sistema.
 
 ## 1. Controles Generales
-
 - Puede mantener presionado el **click izquierdo** y arrastrar para desplazarse por el área de visualización.
 - Utilice la **rueda del ratón** para acercar o alejar la vista.
 
@@ -51,13 +50,21 @@ Características del calendario:
 
 2.	Aparecerá un mapa interactivo.
 
+## Controles Generales del mapa de selección
+
+<img width="1250" height="42" alt="Screenshot 2025-11-23 133825" src="https://github.com/user-attachments/assets/efde0905-c770-4648-9806-ffaa24a3ad35" />
+
+- Doble click para seleccionar un punto de coordenadas en el mapa.
+- Presione el click izquierdo y arrastre el cursor para poder navegar por el mapa.
+
 3.	Busque la ubicación deseada y realice **doble click** para marcarla.
 
-<img width="900" height="563" alt="image" src="https://github.com/user-attachments/assets/91074777-9876-4361-bf32-42cd3d91a623" />
+<img width="900" height="560" alt="image" src="https://github.com/user-attachments/assets/0d3f4cb7-4df8-4101-af99-294e962882ec" />
+
 
 4.	Se mostrará un marcador con las coordenadas (latitud y longitud) en la parte superior derecha.
 
-<img width="900" height="560" alt="image" src="https://github.com/user-attachments/assets/93630a93-4593-4ce4-9778-ec32a5ba91b5" />
+<img width="900" height="560" alt="image" src="https://github.com/user-attachments/assets/53483ae9-a262-47da-bfcb-1c0ff471851e" />
 
 5. Presione **Aceptar** para confirmar.
 ## Selección de Fotografía (Opcional)
@@ -110,32 +117,68 @@ Se abrirá nuevamente el formulario antes descrito.
 
 <img width="563" height="930" alt="image" src="https://github.com/user-attachments/assets/82a5ed67-d138-427e-96bf-ec7b1581fa2b" />
 
-## 5. Visualización del Mapa Familiar
+### 5. Visualización del Mapa Familiar
+
+## 5.1 Controles generales de mapa de visualización
+
+<img width="1200" height="60" alt="image" src="https://github.com/user-attachments/assets/606b9c56-eae5-40cd-b626-e51fbbd0bc7f" />
+
+- Click izquierdo sobre un familiar para mostrar las distancias directas entre ese familiar y todo el resto.
+- Click derecho sobre un familiar para mostrar las distancias entre familiares considerando conexiones de parentesco del grafo árbol genealógico.
+- Presionar click izquierdo y mover el cursor para navega por el mapa.
+- Presionar ESC para borrar las lineas de diatncia entre familiares.
+
+## 5.2 Visualización de familiares en mapa
 
 Al hacer click derecho sobre el fondo y seleccionar **“Visualizar mapa familiar”**, se accederá a un mapa donde se muestra la ubicación de todos los familiares registrados.
 
 Características:
 - Si un familiar no tiene fotografía, se mostrará como un **pin azul**.
-- Al seleccionar un familiar, se dibujarán **líneas rojas** indicando la distancia entre él y otros familiares.
+- Al seleccionar un familiar con click izquierdo, se dibujarán **líneas rojas** indicando la distancia entre él y otros familiares.
 - En la parte inferior derecha se observan estadísticas como:
   - Par de familiares más distantes
   - Par de familiares más cercanos
   - Distancia promedio entre familiares
 
-<img width="900" height="563" alt="image" src="https://github.com/user-attachments/assets/cd59c82f-d9ce-4a98-91c2-cb727c9eae0f" />
+-Visualización de familiares y estadísticas:
 
+<img width="900" height="560" alt="image" src="https://github.com/user-attachments/assets/50765f28-4eeb-465d-b844-68aaa6f0ddaa" />
 
-### 5.1 Navegación en el Mapa
+-Visualización de distancia entre Familiar De Prueba y el resto de familiares:
+
+<img width="900" height="560" alt="image" src="https://github.com/user-attachments/assets/6f3fc18d-196d-4070-8f35-9a188e0f7b30" />
+
+-Visualización de distancias entre familiares considerando relaciones de parentesco del grafo familiar:
+
+<img width="900" height="560" alt="image" src="https://github.com/user-attachments/assets/4148aa87-d474-452c-b208-172534e98943" />
+
+## 5.3 Navegación en el Mapa
 
 En la parte superior derecha:
 - Puede cambiar entre familiares mediante las flechas junto al nombre.
 - Existe un botón para **volver al árbol genealógico**.
 
-<img width="305" height="559" alt="image" src="https://github.com/user-attachments/assets/56bd2838-a38e-4bcb-a0b3-db5d28975dd8" />
+<img width="305" height="559" alt="image" src="https://github.com/user-attachments/assets/c421cee4-f4ba-4823-be1b-0c1233189c25" />
 
-Resetear Vista
+
+## 5.4 Sección de estadísticas
+- Se muestra información sobre los pares mas cercanos, lejanos y distancia promedio.
+- Se actualiza automáticamente cada que se incluye un nuevo familiar.
+- Se calculan a partir de las distancias lineales entre cada par de familiares
+
+<img width="305" height="559" alt="image" src="https://github.com/user-attachments/assets/10a9d72d-e31a-4edc-9971-1876b92d86f3" />
+
+## 5.5 Sección de rutas familiares
+- Se toman en cuentan únicamente las conexiones de parentezco establecida por el grafo familiar para su cálculo.
+- Muestra utilizando el algoritmo de Djikstra la disitancia del "path" más corto entre el familiar seleccionado con click derecho y el resto de familiares del árbol.
+- Se muestra primero el nodo de origen y nodo de destino, tras el simbolo | se muestra el "path" entre el nodo de origen y destino y luego de | se muestra la distancia total del "path" en Km. 
+
+<img width="305" height="559" alt="image" src="https://github.com/user-attachments/assets/ac9467e4-f44f-4fd3-8950-88ddb59cdd4d" />
+
+## Resetear Vista
 
 El botón **Resetear Vista** permite centrar nuevamente la visualización del árbol genealógico, facilitando la orientación dentro del entorno.
 
 <img width="436" height="169" alt="image" src="https://github.com/user-attachments/assets/aa3b047a-4569-4538-bad8-4e9b57ea45bc" />
+
 
