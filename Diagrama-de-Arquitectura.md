@@ -6,35 +6,42 @@ Volver a Diagramas: [[Diagramas]]
 
 ```mermaid
 graph TD
-    subgraph UI["Interfaz de Usuario"]
-        A[Gestión de Miembros<br/>Agregar/Editar]
-        B[Visualización de Mapa<br/>Geolocalización y Rutas]
-        C[Árbol Genealógico<br/>Representación Gráfica]
+    subgraph PresentationLayer["Capa de Presentación"]
+        A[Interfaces de Usuario]
+        B[Controles Visuales]
+        C[Formularios]
     end
 
-    subgraph App["Lógica de Aplicación"]
-        D[Coordinador de Operaciones<br/>Ejecuta Comandos y Orquesta Procesos]
-        E[Presentación de Datos<br/>y Visualizaciones]
+    subgraph CoordinationLayer["Capa de Coordinación"]
+        D[Coordinadores y Presenters]
+        E[Ejecutores de Tareas]
     end
 
-    subgraph Domain["Lógica de Negocio"]
-        F[Gestión del Árbol Familiar<br/>y Relaciones]
-        G[Validaciones y Reglas<br/>de Parentesco]
+    subgraph CoreLayer["Lógica Central"]
+        G[Nodos de Familiares]
+        H[Reglas y Validaciones de Parentesco]
+        I[Métodos Lógica Familiar]
     end
 
-    subgraph Infra["Infraestructura"]
-        H[Almacenamiento en Memoria<br/>Grafos y Datos]
-        I[Servicios de Mapas<br/>y Geocodificación]
+    subgraph InfrastructureLayer["Capa de Infraestructura"]
+        K[Estructuras de Datos Custom]
+        L[Algoritmos y Cálculos]
+        M[Renderizado Gráfico]
+        N[APIs/Librerías Externas]
     end
+
     A --> D
-    B --> E
-    C --> E
-    
-    D --> F
-    E --> F
-    
-    F --> G
-    F --> H
-    
+    B --> D
+    C --> D
+    D --> E
+    E --> G
+    E --> H
     E --> I
-    B --> I
+    G --> I
+    H --> I
+    E --> K
+    E --> L
+    E --> M
+    E --> N
+    M --> N
+    L --> N
