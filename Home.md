@@ -11,6 +11,6 @@
 <p align="center">Isaac Arias Picado</p>
 <p align="center">José Andrés Chavarría Gamboa</p>
 <br>
-<p align="center"><b>Fecha:</b> 21 de noviembre de 2025</p>
+<p align="center"><b>Fecha:</b> 24 de noviembre de 2025</p>
 
 
