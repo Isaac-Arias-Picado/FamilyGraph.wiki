@@ -12,8 +12,8 @@ classDiagram
         +Dictionary~string, Person~ people
         +Dictionary~string, LinkedList~string~~ children
         +Dictionary~string, LinkedList~string~~ parents
-        +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath)
-        +AddRelationship(parent, child)
+        +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath) void
+        +AddRelationship(parent, child) void
         +GetPerson(name) Person
         +GetChildren(person) LinkedList~string~
         +GetParents(person) LinkedList~string~
@@ -34,7 +34,8 @@ classDiagram
     }
 
     class Dictionary~K,V~ {
-        +Add(key, value)
+        -int GetHash(K key)
+        +Add(key, value) void
         +Get(key) V
         +ContainsKey(key) bool
         +Keys() LinkedList~K~
@@ -43,24 +44,24 @@ classDiagram
 
     class LinkedList~T~ {
         +int Count
-        +Add(data)
+        +Add(data) void
         +Get(index) T
-        +RemoveAt(index)
+        +RemoveAt(index) void
         +Contains(data) bool
         +GetEnumerator() IEnumerator~T~
     }
 
     class GraphPathFinder {
         +Dijkstra(graphService, source, treatAsUndirected, useCompleteGraph) (Dictionary~string, double~, Dictionary~string, string~)
-        -Enqueue(pq, key, node)
+        -Enqueue(pq, key, node) void
         -TryDequeueMin(pq, minKey, node) bool
         -ContainsIgnoreCase(list, value) bool
     }
 
     class IFamilyGraph {
         <<interface>>
-        +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath)
-        +AddRelationship(parent, child)
+        +AddPerson(name, latitude, longitude, cedula, fechaNacimiento, estaVivo, fechaFallecimiento, photoPath) void
+        +AddRelationship(parent, child) void
         +GetPerson(name) Person
         +GetChildren(person) LinkedList~string~
         +GetParents(person) LinkedList~string~
@@ -73,25 +74,24 @@ classDiagram
         +string Description
         +double Latitude
         +double Longitude
-        +double SelectedLatitude
-        +double SelectedLongitude
-        +AddPhotoMarker(name, lat, lng, tooltip, photo)
-        +AddStandardMarker(name, lat, lng, tooltip)
-        +AddTemporaryMarker(lat, lng, tooltip)
-        +ClearTemporaryMarker()
-        +ClearAllMarkers()
-        +DrawRoutes(routes)
-        +CenterMap(lat, lng)
-        +UpdateStatistics(text)
-        +RefreshMap()
-        +RefreshGrid(dataSource)
-        +ShowMessage(message, caption)
-        +SelectGridRow(personName)
-        +UpdateSelectionInfo(text)
-        +SetUIMode(isSelectionMode, isReadOnly)
-        +AddOrUpdateMarker(name, lat, lng)
-        +RemoveMarker(name)
-        +CloseView(dialogResult)
+        +AddPhotoMarker(name, lat, lng, tooltip, photo) void
+        +AddStandardMarker(name, lat, lng, tooltip) void
+        +AddTemporaryMarker(lat, lng, tooltip) void
+        +ClearTemporaryMarker() void
+        +ClearAllMarkers() void
+        +DrawRoutes(routes) void
+        +DrawLabeledSegments(segments) void
+        +CenterMap(lat, lng) void
+        +UpdateStatistics(text) void
+        +RefreshMap() void
+        +RefreshGrid(dataSource) void
+        +ShowMessage(message, caption) void
+        +SelectGridRow(personName) void
+        +UpdateSelectionInfo(text) void
+        +SetUIMode(isSelectionMode, isReadOnly) void
+        +AddOrUpdateMarker(name, lat, lng) void
+        +RemoveMarker(name) void
+        +CloseView(dialogResult) void
     }
 
     class IValidationService {
@@ -135,43 +135,13 @@ classDiagram
     }
 
     class DistanceCalculation {
-        +double EarthRadiusKm
-        +double EarthRadiusMiles
-        +Dictionary~string, double~ unitConversions
         +CalculateDistance(point1, point2) double
-        +CalculateDistance(lat1, lng1, lat2, lng2) double
-        +CalculateTotalRouteDistance(route) double
-        +ConvertToKilometers(miles) double
-        +ConvertToMiles(kilometers) double
-        +IsWithinRadius(point1, point2, radius) bool
-        +CalculateBoundingBox(center, radius) (PointLatLng, PointLatLng)
-        +CalculateMidpoint(point1, point2) PointLatLng
-        +CalculateBearing(point1, point2) double
-        +CalculateDestinationPoint(start, bearing, distance) PointLatLng
-        +CalculateArea(points) double
-        +ConvertToMeters(kilometers) double
-        +ConvertToFeet(meters) double
     }
 
     class CalculateStatistics {
-        +Dictionary~string, int~ distanceCategories
-        +int sampleSize
-        +double confidenceLevel
         +FindFurthestPair(members) (string, string, double)
         +FindClosestPair(members) (string, string, double)
         +CalculateAverageDistance(members) double
-        +CalculateTotalDistance(members) double
-        +GetDistanceDistribution(members) Dictionary~double, int~
-        +CalculateMedianDistance(members) double
-        +CalculateStandardDeviation(members) double
-        +CalculateVariance(members) double
-        +FindGeographicCenter(members) (double, double)
-        +CalculateDensity(members, area) double
-        +GetDistancePercentiles(members) Dictionary~string, double~
-        +CalculateCorrelation(members1, members2) double
-        +PerformHypothesisTest(members1, members2) bool
-        +CalculateConfidenceInterval(members) (double, double)
-        +GenerateStatisticsReport(members) string
     }
 
     class VisualNode {
@@ -187,28 +157,44 @@ classDiagram
     }
 
     class DrawingService {
-        +DrawTree(g, nodes, graphService)
-        +ClearImageCache()
-        +DetectCouples(nodes, graphService)
-        +DrawConnections(g, nodes, graphService)
-        +DrawCoupleConnections(g, pen, nodes)
-        +DrawParentChildConnections(g, pen, nodes, graphService)
-        +DrawNodes(g, nodes, graphService)
-        +DrawNode(g, node, person)
-        +DrawCircularImage(g, node, person)
-        +DrawCircularPlaceholder(g, node)
-        +CalculateImageSize(original, max) Size
-        +DrawNameBelowNode(g, node, name)
+        -const int NodeWidth
+        -const int NodeHeight
+        -const int CoupleSpacing
+        -Dictionary~string, string~ _coupleRelationships
+        -Dictionary~string, Image~ _imageCache
+        +DrawTree(g, nodes, graphService) void
+        -DetectCouples(nodes, graphService) void
+        -DrawConnections(g, nodes, graphService) void
+        -DrawCoupleConnections(g, pen, nodes) void
+        -DrawParentChildConnections(g, pen, nodes, graphService) void
+        -DrawNodes(g, nodes, graphService) void
+        -DrawNode(g, node, person) void
+        -DrawCircularImage(g, node, person) void
+        -DrawCircularPlaceholder(g, node) void
+        -CalculateImageSize(original, max) Size
+        -DrawNameBelowNode(g, node, name) void
     }
 
     class LayoutService {
+        -const int BaseHorizontalSpacing
+        -const int VerticalSpacing
+        -const int NodeWidth
+        -const int NodeHeight
+        -const int MinimumSpacing
+        -const int CoupleSpacing
         +CalculateLayout(people, graphService) List~VisualNode~
         +BuildLayout(people, graphService) List~VisualNode~
-        +CalculateLevels(nodes, graphService) Dictionary~int, List~VisualNode~~
-        +AssignLevelsRecursively(node, nodes, graphService, depth, processed, currentLevel)
-        +DetectCouples(nodes, graphService, couples)
-        +CalculateNodePositions(nodes, levels, graphService, couples)
-        +CalculateDynamicSpacing(treeDepth) int
+        -CalculateLevels(nodes, graphService) Dictionary~int, List~VisualNode~~
+        -AssignLevelsRecursively(node, nodes, graphService, depth, processed, currentLevel) void
+        -DetectCouples(nodes, graphService, couples) void
+        -CalculateNodePositions(nodes, levels, graphService, couples) void
+        -GetBlockChildrenCenterX(block, graphService, positionedNodes) int
+        -PositionBlock(block, x, y, couples, spacing, nodeByName) void
+        -AdjustLayoutForCentering(allBlocksByLevel, graphService, nodeByName, spacing, couples) void
+        -GetChildrenOfBlock(block, graphService, nodeByName) List~VisualNode~
+        -CreateFamilyBlocks(levelNodes, graphService, couples, spacing) List~Block~
+        -GetSiblings(node, levelNodes, graphService) IEnumerable~VisualNode~
+        -CalculateDynamicSpacing(treeDepth) int
     }
 
     class MapPresenter {
@@ -217,22 +203,26 @@ classDiagram
         +DistanceCalculation distanceCalculator
         +CalculateStatistics statisticsCalculator
         +GraphPathFinder graphPathFinder
-        +SetMode(isSelectionMode)
-        +OnMapRightClicked(sender, e)
-        +OnViewLoaded(sender, e)
-        +OnAcceptButtonClicked(sender, e)
-        +OnReturnButtonClicked(sender, e)
-        +OnMapDoubleClicked(sender, point)
-        +OnMarkerClicked(sender, markerId)
-        +OnGridCellClicked(sender, personName)
-        +OnEscapeKeyPressed(sender, e)
-        +UpdateSelectionDetails(person)
-        +LoadDataAndRefreshView()
-        +GetCircularPhoto(path) Bitmap
-        +UpdateStatistics()
-        +AddOrUpdateMarker(name, lat, lng)
-        +RemoveMarker(name)
-        +Dispose()
+        +SetMode(isSelectionMode) void
+        -OnMapRightClicked(sender, e) void
+        -OnMarkerRightClicked(sender, markerId) void
+        -OnViewLoaded(sender, e) void
+        -OnAcceptButtonClicked(sender, e) void
+        -OnReturnButtonClicked(sender, e) void
+        -OnMapDoubleClicked(sender, point) void
+        -OnMarkerClicked(sender, markerId) void
+        -OnGridCellClicked(sender, personName) void
+        -OnEscapeKeyPressed(sender, e) void
+        -UpdateSelectionDetails(person) void
+        +LoadDataAndRefreshView() void
+        -GetCircularPhoto(path) Bitmap
+        +UpdateStatistics() void
+        +AddOrUpdateMarker(name, lat, lng) void
+        +RemoveMarker(name) void
+        -ShowDistancesUsingDijkstra(originName) void
+        -ShowGraphPathsWithFamilyDistances(originName) void
+        -ReconstructPath(previous, origin, destination) List~string~
+        +Dispose() void
     }
 
     class MapForm {
@@ -241,36 +231,36 @@ classDiagram
         +string Description
         +double Latitude
         +double Longitude
-        +MapForm_Load(sender, e)
-        +AddPhotoMarker(name, lat, lng, tooltip, photo)
-        +AddStandardMarker(name, lat, lng, tooltip)
-        +AddTemporaryMarker(lat, lng)
-        +AddTemporaryMarker(lat, lng, tooltip)
-        +ClearTemporaryMarker()
-        +ClearAllMarkers()
-        +DrawRoutes(routes)
-        +SetUIMode(isSelectionMode, isReadOnly)
-        +SelectGridRow(personName)
-        +AddOrUpdateMarker(name, lat, lng)
-        +RemoveMarker(name)
-        +RefreshMap()
-        +RefreshGrid(dataSource)
-        +UpdateStatistics(text)
-        +UpdateSelectionInfo(text)
-        +ShowMessage(message, caption)
-        +CenterMap(lat, lng)
-        +CloseView(dialogResult)
-        +OnAcceptButtonClick(sender, e)
-        +OnChangeModeButtonClick(sender, e)
-        +OnFamilyMarkerClick(item, e)
-        +OnGMapControlMouseDoubleClick(sender, e)
-        +OnSelectUbication(sender, e)
-        +OnFormClosed(e)
-        +MapForm_KeyDown(sender, e)
-        +OnGMapControlMouseClick(sender, e)
-        +gMapControl1_MouseClick(sender, e)
-        +Dispose(disposing)
-        +InitializeComponent()
+        +MapForm_Load(sender, e) void
+        +AddPhotoMarker(name, lat, lng, tooltip, photo) void
+        +AddStandardMarker(name, lat, lng, tooltip) void
+        +AddTemporaryMarker(lat, lng) void
+        +AddTemporaryMarker(lat, lng, tooltip) void
+        +ClearTemporaryMarker() void
+        +ClearAllMarkers() void
+        +DrawRoutes(routes) void
+        +DrawLabeledSegments(segments) void
+        +SetUIMode(isSelectionMode, isReadOnly) void
+        +SelectGridRow(personName) void
+        +AddOrUpdateMarker(name, lat, lng) void
+        +RemoveMarker(name) void
+        +RefreshMap() void
+        +RefreshGrid(dataSource) void
+        +UpdateStatistics(text) void
+        +UpdateSelectionInfo(text) void
+        +ShowMessage(message, caption) void
+        +CenterMap(lat, lng) void
+        +CloseView(dialogResult) void
+        -OnAcceptButtonClick(sender, e) void
+        -OnChangeModeButtonClick(sender, e) void
+        -ResetPhotoMarkerBorders() void
+        -OnFamilyMarkerClick(item, e) void
+        -MapForm_KeyDown(sender, e) void
+        -OnGMapControlMouseDoubleClick(sender, e) void
+        -OnSelectUbication(sender, e) void
+        -OnFormClosed(e) void
+        -OnGMapControlMouseClick(sender, e) void
+        -gMapControl1_MouseClick(sender, e) void
     }
 
     class MainForm {
@@ -278,25 +268,23 @@ classDiagram
         +DrawingService drawingService
         +LayoutService layoutService
         +InteractionService interactionService
-        +InitializeServices()
-        +InitializeCustomComponents()
-        +TreePanel_MouseDown(sender, e)
-        +TreePanel_MouseMove(sender, e)
-        +TreePanel_MouseUp(sender, e)
-        +TreePanel_MouseWheel(sender, e)
-        +ResetView()
-        +ShowPersonDetailForm(action, nodeName)
-        +GetFormTitle()
-        +ProcessPersonDetailFormResult(detailForm)
-        +AddPersonWithData(personData) bool
-        +ShowPersonDetails(nodeName)
-        +FindNodeAtPosition(position) VisualNode
-        +UpdateVisualTree()
-        +TreePanel_Paint(sender, e)
-        +DrawZoomInfo(g)
-        +OpenMapVisualization()
-        +Dispose(disposing)
-        +InitializeComponent()
+        -InitializeServices() void
+        -InitializeCustomComponents() void
+        -TreePanel_MouseDown(sender, e) void
+        -TreePanel_MouseMove(sender, e) void
+        -TreePanel_MouseUp(sender, e) void
+        -TreePanel_MouseWheel(sender, e) void
+        -ResetView() void
+        -ShowPersonDetailForm(action, nodeName) void
+        -GetFormTitle() string
+        -ProcessPersonDetailFormResult(detailForm) void
+        -AddPersonWithData(personData) bool
+        -ShowPersonDetails(nodeName) void
+        -FindNodeAtPosition(position) VisualNode
+        -UpdateVisualTree() void
+        -TreePanel_Paint(sender, e) void
+        -DrawZoomInfo(g) void
+        -OpenMapVisualization() void
     }
 
     class PersonDetailForm {
@@ -309,30 +297,28 @@ classDiagram
         +DateTime? FechaFallecimiento
         +string PhotoPath
         +string OriginalName
-        +InitializeComponent()
-        +UpdateEdadActual()
-        +CalcularEdacInterno(nacimiento, fallecimiento, vivo) int
-        +ToggleFallecimientoControls(enabled)
-        +BtnSelectPhoto_Click(sender, e)
-        +SetExistingData(person)
-        +BtnSelectLocation_Click(sender, e)
-        +TxtCedula_KeyPress(sender, e)
-        +TxtName_KeyPress(sender, e)
-        +SetLocation(lat, lng)
-        +BtnOK_Click(sender, e)
-        +ObtenerResumen() string
+        -InitializeComponent() void
+        -UpdateEdadActual() void
+        -CalcularEdadInterno(nacimiento, fallecimiento, vivo) int
+        -ToggleFallecimientoControls(enabled) void
+        -BtnSelectPhoto_Click(sender, e) void
+        +SetExistingData(person) void
+        -BtnSelectLocation_Click(sender, e) void
+        -TxtCedula_KeyPress(sender, e) void
+        -TxtName_KeyPress(sender, e) void
+        -BtnOK_Click(sender, e) void
     }
 
     class InteractionService {
         +NodeAction CurrentAction
         +string SelectedNode
-        +ResetAction()
+        +ResetAction() void
     }
 
     class FamilyMember {
-        + string Name
-        + double Lat
-        + double Lng
+        +string Name
+        +double Lat
+        +double Lng
     }
 
     FamilyGraph --> Person
